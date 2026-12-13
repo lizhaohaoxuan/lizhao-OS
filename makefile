@@ -2,51 +2,64 @@ BUILDS = builds/
 LIBS = libs/
 DIST = dist/
 ISO = iso/
+KERNEL = kernel/
 OBJECTS = kernel_asm.o kernel_c.o print.o cursor.o idt.o keyboard.o timer.o console.o lineedit.o error.o
+BUILDED_OBJS = $(addprefix $(BUILDS), $(OBJECTS))
+
+CC      = x86_64-elf-gcc
+LD      = x86_64-elf-ld
+
+LDFLAGS = -nostdlib -T linker.ld -Map build/kernel.map
+
+CFLAGS = -ffreestanding -fno-stack-protector -fno-pic \
+          -mno-red-zone -m64 -O2 -g -Wall -Wextra \
+          -Iinclude
+
+CFLAGS += -I$(LIBS)
+
+ASMM = nasm
+ASMFLAGS = -f elf64
 
 .PHONY: clean all copy
 
-all: clean os.iso copy
+all: clean os.iso
 
 os.iso: kernel.elf
 	grub-mkrescue -o $(DIST)os.iso $(ISO)
 
-kernel.elf: $(OBJECTS)
-	cp linker.ld $(BUILDS); \
-	cd $(BUILDS); \
-	ld -m elf_i386 -T linker.ld $(OBJECTS) -o kernel.elf; \
-	cd ../; \
-	cp $(BUILDS)kernel.elf $(ISO)boot/
+kernel.elf: $(BUILDED_OBJS)
+	$(LD) $(LDFLAGS) $(BUILDED_OBJS) -o $(BUILDS)kernel.elf; \
+	cp $(BUILDS)kernel.elf $(ISO)boot/kernel.elf
 
-kernel_c.o: kernel.c
-	gcc -ffreestanding -nostdlib -m32 -c kernel.c -o $(BUILDS)kernel_c.o
+kernel_c.o: $(KERNEL)kernel.c
+	$(CC) $(CFLAGS) -c $(KERNEL)kernel.c -o $(BUILDS)kernel_c.o
 
 print.o: $(LIBS)print.c
-	gcc -ffreestanding -nostdlib -m32 -c $(LIBS)print.c -o $(BUILDS)print.o
+	$(CC) $(CFLAGS) -c $(LIBS)print.c -o $(BUILDS)print.o
 
 cursor.o: $(LIBS)cursor.c
-	gcc -ffreestanding -nostdlib -m32 -c $(LIBS)cursor.c -o $(BUILDS)cursor.o
+	$(CC) $(CFLAGS) -c $(LIBS)cursor.c -o $(BUILDS)cursor.o
 
 idt.o: $(LIBS)idt.c
-	gcc -ffreestanding -nostdlib -m32 -c $(LIBS)idt.c -o $(BUILDS)idt.o
+	$(CC) $(CFLAGS) -c $(LIBS)idt.c -o $(BUILDS)idt.o
 
 keyboard.o: $(LIBS)keyboard.c
-	gcc -ffreestanding -nostdlib -m32 -c $(LIBS)keyboard.c -o $(BUILDS)keyboard.o
+	$(CC) $(CFLAGS) -c $(LIBS)keyboard.c -o $(BUILDS)keyboard.o
 
 timer.o: $(LIBS)timer.c
-	gcc -ffreestanding -nostdlib -m32 -c $(LIBS)timer.c -o $(BUILDS)timer.o
+	$(CC) $(CFLAGS) -c $(LIBS)timer.c -o $(BUILDS)timer.o
 
 console.o: $(LIBS)console.c
-	gcc -ffreestanding -nostdlib -m32 -c $(LIBS)console.c -o $(BUILDS)console.o
+	$(CC) $(CFLAGS) -c $(LIBS)console.c -o $(BUILDS)console.o
 
 lineedit.o: $(LIBS)lineedit.c
-	gcc -ffreestanding -nostdlib -m32 -c $(LIBS)lineedit.c -o $(BUILDS)lineedit.o
+	$(CC) $(CFLAGS) -c $(LIBS)lineedit.c -o $(BUILDS)lineedit.o
 
 error.o: $(LIBS)error.c
-	gcc -ffreestanding -nostdlib -m32 -c $(LIBS)error.c -o $(BUILDS)error.o
+	$(CC) $(CFLAGS) -c $(LIBS)error.c -o $(BUILDS)error.o
 
-kernel_asm.o: kernel.asm
-	nasm -f elf32 kernel.asm -o $(BUILDS)kernel_asm.o
+kernel_asm.o: $(KERNEL)kernel.asm
+	$(ASMM) $(ASMFLAGS) $(KERNEL)kernel.asm -o $(BUILDS)kernel_asm.o
 
 clean:
 	cd $(BUILDS); \

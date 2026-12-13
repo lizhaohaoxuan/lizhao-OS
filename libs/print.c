@@ -10,7 +10,7 @@ void clean_screen(void){
     }
 }
 
-static inline uint16_t get_vga_char_entry(char c, uint8_t fg, uint8_t bg){
+uint16_t get_vga_char_entry(char c, uint8_t fg, uint8_t bg){
     //Get the vga-char entry
     uint8_t attr = fg | (bg << 4);
     return (uint16_t)c | ((uint16_t)attr << 8);

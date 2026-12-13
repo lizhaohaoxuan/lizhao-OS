@@ -51,7 +51,7 @@ struct idt_entry {
 /* IDTR 寄存器加载用的结构 */
 struct idt_ptr {
     uint16_t limit;         // IDT 大小 - 1
-    uint32_t base;          // IDT 起始地址
+    uint64_t base;          // IDT 起始地址
 } __attribute__((packed));
 
 /* 函数声明 */

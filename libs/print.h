@@ -26,7 +26,7 @@ extern volatile uint16_t* vga_buffer;
 
 void clean_screen(void);
 
-static inline uint16_t get_vga_char_entry(char c, uint8_t fg, uint8_t bg);
+uint16_t get_vga_char_entry(char c, uint8_t fg, uint8_t bg);
 
 void print_char(uint16_t row, uint16_t col, char c, uint8_t fg, uint8_t bg);
 
