@@ -5,8 +5,10 @@ ISO = iso/
 KERNEL = kernel/
 KERNEL_OBJS = kernel_asm.o kernel_c.o
 LIB_OBJS = print.o cursor.o idt.o keyboard.o timer.o console.o lineedit.o error.o
+OTHER_OBJS = kernel.map
 BUILDED_OBJS = $(addprefix $(BUILDS), $(LIB_OBJS))
 BUILDED_OBJS += $(addprefix $(BUILDS), $(KERNEL_OBJS))
+BUILDED_OBJS += $(addprefix $(BUILDS), $(OTHER_OBJS))
 
 CC      = gcc
 LD      = ld
@@ -23,6 +25,7 @@ ASMM = nasm
 ASMFLAGS = -f elf64
 
 $(shell mkdir -p $(BUILDS))
+$(shell mkdir -p $(DIST))
 
 .PHONY: clean all copy
 
@@ -44,7 +47,6 @@ $(BUILDS)kernel_asm.o: $(KERNEL)kernel.asm
 $(BUILDS)kernel_c.o: $(KERNEL)kernel.c
 	$(CC) $(CFLAGS) -c $< -o $@
 
-clean:
 clean:
 	rm -f $(BUILDED_OBJS) $(BUILDS)kernel.elf $(BUILDS)linker.ld
 	rm -f $(DIST)os.iso
